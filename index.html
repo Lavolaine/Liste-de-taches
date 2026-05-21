@@ -1,404 +1,551 @@
-
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tâches – Gestionnaire de projets</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font-sans);background:transparent}
-.app{padding:1rem 0}
-.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
-.header h1{font-size:18px;font-weight:500;color:var(--color-text-primary)}
-.tabs{display:flex;gap:8px;margin-bottom:1.25rem}
-.tab{padding:6px 16px;border-radius:var(--border-radius-md);font-size:13px;border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
-.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;border-color:var(--color-border-primary)}
-.project-section{margin-bottom:1.5rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
-.project-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--color-background-secondary);cursor:pointer;user-select:none}
-.project-header h2{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
-.proj-count{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-tertiary);padding:2px 8px;border-radius:99px}
-.tasks-list{padding:8px}
-.task-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
-.task-card:hover{border-color:var(--color-border-secondary)}
-.task-card.done{opacity:.55}
-.task-top{display:flex;align-items:flex-start;gap:8px}
-.task-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
-.task-check.checked{background:#534AB7;border-color:#534AB7}
-.task-check.checked::after{content:'';width:8px;height:5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px);display:block}
-.task-name{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1;line-height:1.4}
-.task-name.done{text-decoration:line-through;color:var(--color-text-tertiary)}
-.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
-.badge{font-size:11px;padding:2px 7px;border-radius:99px;font-weight:500}
-.urg-haute{background:#FAECE7;color:#993C1D}
-.urg-moyenne{background:#FAEEDA;color:#854F0B}
-.urg-basse{background:#EAF3DE;color:#3B6D11}
-.badge-date{background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:11px;padding:2px 7px;border-radius:99px}
-.task-desc{font-size:12px;color:var(--color-text-secondary);margin-top:5px;line-height:1.5;padding-left:24px}
-.task-meta{display:flex;gap:10px;margin-top:6px;padding-left:24px}
-.meta-item{font-size:11px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:3px}
-.add-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-text-secondary);padding:6px 8px;border-radius:var(--border-radius-md);border:none;background:transparent;cursor:pointer;width:100%;margin-top:2px}
-.add-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:center;justify-content:center}
-.modal{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto}
-.modal h3{font-size:16px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)}
+:root{
+  --bg:#FAF9F7;--bg2:#F1EFE8;--bg3:#E8E6DE;
+  --text:#1A1A18;--text2:#5F5E5A;--text3:#888780;
+  --border:rgba(0,0,0,.12);--border2:rgba(0,0,0,.22);
+  --purple-bg:#F2F0FE;--purple-border:#CECBF6;--purple-text:#3C3489;
+  --orange-bg:#FFF4EE;--orange-border:#F5C4B3;--orange-text:#712B13;
+  --blue-bg:#EAF1FB;--blue-border:#B5D4F4;--blue-text:#0C447C;
+  --gray-bg:#F1EFE8;--gray-border:#D3D1C7;--gray-text:#444441;
+  --accent:#534AB7;--accent-hover:#3C3489;--accent-light:#EEEDFE;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:0}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:13px;background:var(--bg);color:var(--text);border:0.5px solid var(--border2);border-radius:var(--radius);padding:7px 10px;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(83,74,183,.15)}
+textarea{resize:vertical}
+
+/* Layout */
+.app{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:12px;flex-wrap:wrap}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:20px;font-weight:500;color:var(--text)}
+.topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* Tabs */
+.tab{padding:6px 16px;border-radius:var(--radius);font-size:13px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);transition:all .15s}
+.tab.active{background:var(--bg2);color:var(--text);font-weight:500;border-color:rgba(0,0,0,.35)}
+.tab:hover:not(.active){background:var(--bg2)}
+
+/* Buttons */
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:7px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:transparent;border:0.5px solid var(--border2);padding:7px 14px;border-radius:var(--radius);font-size:13px;color:var(--text2);transition:background .15s}
+.btn-ghost:hover{background:var(--bg2)}
+
+/* Legend */
+.legend{display:flex;gap:14px;margin-bottom:1.25rem;align-items:center;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+
+/* New project row */
+.new-proj-row{display:flex;gap:8px;align-items:center;margin-bottom:1.25rem;background:var(--bg2);padding:10px 12px;border-radius:var(--radius-lg);border:0.5px solid var(--border)}
+.new-proj-row input{flex:1}
+
+/* Project block */
+.proj-block{margin-bottom:2rem}
+.proj-label{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.proj-label-name{font-size:14px;font-weight:500;color:var(--text2)}
+.proj-label hr{flex:1;border:none;border-top:0.5px solid var(--border)}
+.proj-add-btn{background:transparent;border:0.5px dashed var(--border2);border-radius:var(--radius);padding:4px 10px;font-size:12px;color:var(--text3);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:all .15s}
+.proj-add-btn:hover{color:var(--text);border-color:var(--border2);background:var(--bg2)}
+.proj-rename-btn{background:transparent;border:none;padding:2px 4px;color:var(--text3);font-size:14px;border-radius:4px;display:inline-flex;align-items:center}
+.proj-rename-btn:hover{color:var(--text2);background:var(--bg2)}
+.proj-del-btn{background:transparent;border:none;padding:2px 4px;color:#ccc;font-size:14px;border-radius:4px;display:inline-flex;align-items:center}
+.proj-del-btn:hover{color:#A32D2D;background:#FCEBEB}
+
+/* Cards row */
+.cards-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;align-items:flex-start}
+.cards-row::-webkit-scrollbar{height:4px}
+.cards-row::-webkit-scrollbar-track{background:transparent}
+.cards-row::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* Card */
+.card{border-radius:var(--radius-lg);border:0.5px solid transparent;padding:11px 13px;width:182px;min-width:182px;flex-shrink:0;cursor:default;transition:border-color .15s,opacity .15s}
+.card:hover{border-color:rgba(0,0,0,.2)}
+.card.haute{background:var(--orange-bg);border-color:var(--orange-border)}
+.card.moyenne{background:var(--purple-bg);border-color:var(--purple-border)}
+.card.basse{background:var(--blue-bg);border-color:var(--blue-border)}
+.card.done-card,
+.card.arch-card{background:var(--gray-bg);border-color:var(--gray-border);opacity:.6}
+
+/* Card inner */
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:5px}
+.card-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.35;flex:1}
+.card-title.done{text-decoration:line-through;color:var(--text3)}
+.urg-pill{font-size:10px;font-weight:500;padding:2px 7px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.pill-haute{background:var(--orange-border);color:var(--orange-text)}
+.pill-moyenne{background:var(--purple-border);color:var(--purple-text)}
+.pill-basse{background:var(--blue-border);color:var(--blue-text)}
+.pill-done{background:var(--gray-border);color:var(--gray-text)}
+.card-ech{font-size:11px;color:var(--text3);margin-bottom:5px;display:flex;align-items:center;gap:3px}
+.card-ech.overdue{color:#A32D2D;font-weight:500}
+.card-desc{font-size:11px;color:var(--text2);line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.last-update{font-size:11px;font-weight:500;color:var(--text);line-height:1.4;padding-top:6px;border-top:0.5px solid rgba(0,0,0,.1)}
+.last-update-date{font-size:10px;color:var(--text3);font-weight:400;margin-bottom:2px;display:flex;align-items:center;gap:3px}
+.card-footer{display:flex;gap:3px;margin-top:8px;padding-top:6px;border-top:0.5px solid rgba(0,0,0,.07)}
+.icon-btn{background:transparent;border:none;padding:3px 5px;color:var(--text3);font-size:15px;line-height:1;border-radius:4px;display:inline-flex;align-items:center;transition:all .15s}
+.icon-btn:hover{color:var(--text2);background:rgba(0,0,0,.07)}
+.icon-btn.danger:hover{color:#A32D2D;background:#FCEBEB}
+
+/* Empty state */
+.empty-proj{font-size:12px;color:var(--text3);padding:8px 4px;font-style:italic}
+.empty-view{text-align:center;padding:3rem;color:var(--text3)}
+.empty-view i{font-size:36px;display:block;margin-bottom:.75rem;opacity:.5}
+
+/* Modal overlay */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:1.5rem;width:540px;max-width:100%;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:500;margin-bottom:1.25rem;color:var(--text)}
 .form-row{margin-bottom:12px}
-.form-row label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
-.form-row input,.form-row select,.form-row textarea{width:100%;font-size:13px}
-.form-row textarea{resize:vertical;min-height:60px}
+.form-row label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px}
+.form-row input,.form-row select,.form-row textarea{width:100%}
+.form-row textarea{min-height:56px}
 .form-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
-.btn-primary{background:#534AB7;color:#fff;border:none;padding:7px 18px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-weight:500}
-.btn-primary:hover{background:#3C3489}
-.btn-ghost{background:transparent;border:0.5px solid var(--color-border-secondary);padding:7px 14px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-secondary)}
-.btn-ghost:hover{background:var(--color-background-secondary)}
-.btn-danger{background:transparent;border:0.5px solid var(--color-border-tertiary);padding:5px 10px;border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;color:var(--color-text-danger,#A32D2D)}
-.new-proj-row{display:flex;gap:8px;align-items:center;padding:6px 8px 10px}
-.new-proj-row input{flex:1;font-size:13px}
-.empty-arch{text-align:center;padding:2rem;color:var(--color-text-tertiary);font-size:13px}
-.updates-list{margin-top:5px;padding-left:24px}
-.update-item{font-size:11px;color:var(--color-text-secondary);display:flex;gap:6px;margin-bottom:2px}
-.update-date{color:var(--color-text-tertiary);flex-shrink:0}
-.task-actions{display:flex;gap:5px;align-items:center;margin-left:auto;flex-shrink:0}
-.icon-btn{background:transparent;border:none;cursor:pointer;padding:2px 4px;color:var(--color-text-tertiary);font-size:16px;line-height:1;border-radius:4px}
-.icon-btn:hover{color:var(--color-text-secondary);background:var(--color-background-secondary)}
-.closed-badge{background:#EAF3DE;color:#3B6D11;font-size:11px;padding:2px 7px;border-radius:99px}
+.section-sep{border:none;border-top:0.5px solid var(--border);margin:1rem 0;display:block}
+.upd-section-label{font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px}
+.upd-history{margin-top:8px;max-height:110px;overflow-y:auto;border:0.5px solid var(--border);border-radius:var(--radius);padding:4px 8px}
+.upd-item{display:flex;gap:8px;padding:4px 0;border-bottom:0.5px solid var(--border);font-size:11px}
+.upd-item:last-child{border-bottom:none}
+.upd-date{color:var(--text3);flex-shrink:0;font-weight:500}
+.upd-note{color:var(--text2);line-height:1.4}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--border)}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:#fff;font-size:13px;padding:9px 16px;border-radius:var(--radius-lg);z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
 </style>
+</head>
+<body>
 
 <div class="app">
-<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Gestionnaire de tâches par projet</h2>
+  <div class="topbar">
+    <div class="topbar-left">
+      <i class="ti ti-layout-kanban" style="font-size:22px;color:var(--accent)" aria-hidden="true"></i>
+      <h1>Tâches</h1>
+    </div>
+    <div class="topbar-right">
+      <button class="tab active" id="tabActives" onclick="switchTab('actives')">En cours</button>
+      <button class="tab" id="tabArchives" onclick="switchTab('archives')">Archivées</button>
+      <button class="btn-primary" onclick="showNewProjRow()">
+        <i class="ti ti-plus" style="font-size:14px" aria-hidden="true"></i> Nouveau projet
+      </button>
+    </div>
+  </div>
 
-<div class="header">
-  <h1 style="display:flex;align-items:center;gap:8px"><i class="ti ti-checklist" aria-hidden="true" style="color:#534AB7;font-size:20px"></i> Tâches</h1>
-  <button class="btn-primary" id="newProjBtn" style="display:flex;align-items:center;gap:5px"><i class="ti ti-plus" style="font-size:14px" aria-hidden="true"></i> Nouveau projet</button>
-</div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#F5C4B3"></div> Urgent</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#CECBF6"></div> Moyen</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#B5D4F4"></div> Faible</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#D3D1C7"></div> Terminée / archivée</div>
+  </div>
 
-<div class="tabs">
-  <button class="tab active" id="tabActives" onclick="switchTab('actives')">En cours</button>
-  <button class="tab" id="tabArchives" onclick="switchTab('archives')">Archivées</button>
-</div>
-
-<div id="viewActives">
-  <div id="projectsList"></div>
   <div id="newProjRow" class="new-proj-row" style="display:none">
-    <i class="ti ti-folder" aria-hidden="true" style="color:var(--color-text-tertiary);font-size:18px"></i>
-    <input type="text" id="newProjInput" placeholder="Nom du projet…" />
-    <button class="btn-primary" onclick="addProject()">Créer</button>
-    <button class="btn-ghost" onclick="document.getElementById('newProjRow').style.display='none'">Annuler</button>
+    <i class="ti ti-folder" style="font-size:18px;color:var(--text3)" aria-hidden="true"></i>
+    <input type="text" id="newProjInput" placeholder="Nom du projet…" style="flex:1"/>
+    <button class="btn-primary" onclick="addProject()"><i class="ti ti-plus" style="font-size:13px" aria-hidden="true"></i> Créer</button>
+    <button class="btn-ghost" onclick="hideNewProjRow()">Annuler</button>
+  </div>
+
+  <div id="mainView"></div>
+</div>
+
+<!-- Modal -->
+<div id="modalOverlay" class="modal-overlay" style="display:none" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modalBox">
+    <h3 id="modalTitle">Nouvelle tâche</h3>
+    <div class="form-row">
+      <label>Intitulé</label>
+      <input type="text" id="fTitle" placeholder="Nom de la tâche…"/>
+    </div>
+    <div class="form-row">
+      <label>Description / sous-traitance</label>
+      <textarea id="fDesc" placeholder="Détails, intervenants, consignes…"></textarea>
+    </div>
+    <div class="form-2col">
+      <div class="form-row">
+        <label>Urgence</label>
+        <select id="fUrgence">
+          <option value="haute">Urgent</option>
+          <option value="moyenne" selected>Moyen</option>
+          <option value="basse">Faible</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Échéance</label>
+        <input type="date" id="fEcheance"/>
+      </div>
+    </div>
+    <hr class="section-sep"/>
+    <div class="upd-section-label">Ajouter une mise à jour</div>
+    <div class="form-2col">
+      <div class="form-row">
+        <label>Date</label>
+        <input type="date" id="fUpdDate"/>
+      </div>
+      <div class="form-row">
+        <label>Note</label>
+        <input type="text" id="fUpdNote" placeholder="Ex : réunion confirmée…"/>
+      </div>
+    </div>
+    <div id="updHistorySection"></div>
+    <hr class="section-sep"/>
+    <div class="form-row">
+      <label>Date de clôture</label>
+      <input type="date" id="fCloseDate"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveTask()">Enregistrer</button>
+    </div>
   </div>
 </div>
 
-<div id="viewArchives" style="display:none">
-  <div id="archivesList"></div>
-</div>
-</div>
-
-<div id="taskModal" class="modal-bg" style="display:none" onclick="closeModalBg(event)">
-<div class="modal">
-  <h3 id="modalTitle">Nouvelle tâche</h3>
-  <div class="form-row">
-    <label>Intitulé</label>
-    <input type="text" id="fTitle" placeholder="Nom de la tâche…" />
-  </div>
-  <div class="form-row">
-    <label>Description / sous-traitance</label>
-    <textarea id="fDesc" placeholder="Détails, intervenants, consignes…"></textarea>
-  </div>
-  <div class="form-2col">
-    <div class="form-row">
-      <label>Urgence</label>
-      <select id="fUrg">
-        <option value="haute">🔴 Haute</option>
-        <option value="moyenne" selected>🟡 Moyenne</option>
-        <option value="basse">🟢 Basse</option>
-      </select>
-    </div>
-    <div class="form-row">
-      <label>Échéance</label>
-      <input type="date" id="fEch" />
-    </div>
-  </div>
-  <div class="form-row">
-    <label>Mise à jour (date)</label>
-    <input type="date" id="fUpdDate" />
-  </div>
-  <div class="form-row">
-    <label>Note de mise à jour</label>
-    <input type="text" id="fUpdNote" placeholder="Ex : réunion programmée le 25/05…" />
-  </div>
-  <div class="form-row" id="fCloseDateRow">
-    <label>Date de clôture</label>
-    <input type="date" id="fCloseDate" />
-  </div>
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick="closeModal()">Annuler</button>
-    <button class="btn-primary" onclick="saveTask()">Enregistrer</button>
-  </div>
-</div>
-</div>
+<div id="toast" class="toast"></div>
 
 <script>
-const KEY = 'taskapp_data';
-let data = {projects:[], tasks:[]};
-let editingTask = null;
-let editingProjId = null;
+const STORAGE_KEY = 'taches_proj_v1';
+let D = { projects: [], tasks: [] };
 let currentTab = 'actives';
+let editingTaskId = null;
+let editingProjId = null;
 
-function load(){
-  try{ const s=localStorage.getItem(KEY); if(s) data=JSON.parse(s); }catch(e){}
-  if(!data.projects) data.projects=[];
-  if(!data.tasks) data.tasks=[];
-  if(data.projects.length===0){
-    data.projects=[
-      {id:'p1',name:'La Trinité – Maisons de quartier'},
-      {id:'p2',name:'URSSAF Portes'}
+function loadData() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) D = JSON.parse(s);
+  } catch(e) {}
+  if (!D.projects) D.projects = [];
+  if (!D.tasks) D.tasks = [];
+  if (D.projects.length === 0) {
+    const eom = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().slice(0,10);
+    D.projects = [
+      { id: 'p1', name: 'La Trinité – Maisons de quartier' },
+      { id: 'p2', name: 'URSSAF Portes' }
     ];
-    const today=new Date().toISOString().slice(0,10);
-    const eom=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).toISOString().slice(0,10);
-    data.tasks=[
-      {id:'t1',projId:'p1',title:'Facturation APAVE',desc:'Sous-traitance – facturation et mise à jour',urgence:'haute',echeance:eom,updates:[{date:'2025-05-13',note:'Donner détail et consigne à APAVE pour facturation de ce mois-ci et vérifier avec Sophie'}],closeDate:'',archived:false,done:false},
-      {id:'t2',projId:'p2',title:'Valider DCE',desc:'',urgence:'moyenne',echeance:'2025-05-25',updates:[{date:'2025-05-14',note:'Réunion programmée le 25/05 – vérifier si en Teams'}],closeDate:'',archived:false,done:false}
+    D.tasks = [
+      { id: 't1', projId: 'p1', title: 'Facturation APAVE', desc: 'Sous-traitance – facturation et mise à jour', urgence: 'haute', echeance: eom, updates: [{ date: '2025-05-13', note: 'Donner détail et consigne à APAVE pour facturation de ce mois-ci et vérifier avec Sophie' }], closeDate: '', archived: false, done: false },
+      { id: 't2', projId: 'p2', title: 'Valider DCE', desc: '', urgence: 'moyenne', echeance: '2025-05-25', updates: [{ date: '2025-05-14', note: 'Réunion programmée le 25/05 – vérifier si en Teams' }], closeDate: '', archived: false, done: false }
     ];
-    save();
+    saveData();
   }
 }
 
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(D)); } catch(e) {}
   render();
 }
 
-function uid(){ return 't'+Date.now()+Math.random().toString(36).slice(2,5); }
-function puid(){ return 'p'+Date.now()+Math.random().toString(36).slice(2,5); }
+function uid() { return 't' + Date.now() + Math.random().toString(36).slice(2,5); }
+function puid() { return 'p' + Date.now() + Math.random().toString(36).slice(2,5); }
 
-function urgClass(u){ return u==='haute'?'urg-haute':u==='basse'?'urg-basse':'urg-moyenne'; }
-function urgLabel(u){ return u==='haute'?'Haute':u==='basse'?'Basse':'Moyenne'; }
-function fmtDate(d){
-  if(!d) return '';
-  const [y,m,day]=d.split('-');
+function fmtDate(d) {
+  if (!d) return '';
+  const [y, m, day] = d.split('-');
   return `${day}/${m}/${y}`;
 }
 
-function render(){
-  if(currentTab==='actives') renderActives();
-  else renderArchives();
-}
-
-function renderActives(){
-  const el=document.getElementById('projectsList');
-  let html='';
-  data.projects.forEach(proj=>{
-    const tasks=data.tasks.filter(t=>t.projId===proj.id&&!t.archived);
-    const activeTasks=tasks.filter(t=>!t.done);
-    html+=`<div class="project-section">
-      <div class="project-header" onclick="toggleProj('${proj.id}')">
-        <i class="ti ti-folder" aria-hidden="true" style="color:#534AB7;font-size:18px"></i>
-        <h2>${esc(proj.name)}</h2>
-        <span class="proj-count">${activeTasks.length} tâche${activeTasks.length!==1?'s':''}</span>
-        <i class="ti ti-chevron-down proj-icon-${proj.id}" aria-hidden="true" style="font-size:16px;color:var(--color-text-tertiary);transition:transform .2s"></i>
-      </div>
-      <div id="proj-body-${proj.id}">
-        <div class="tasks-list">`;
-    tasks.forEach(task=>{
-      html+=renderTaskCard(task);
-    });
-    html+=`<button class="add-btn" onclick="openNewTask('${proj.id}')"><i class="ti ti-plus" aria-hidden="true"></i> Ajouter une tâche</button>
-        </div>
-      </div>
-    </div>`;
-  });
-  el.innerHTML=html;
-}
-
-function renderTaskCard(task){
-  const doneCls=task.done?'done':'';
-  const lastUpd=task.updates&&task.updates.length>0?task.updates[task.updates.length-1]:null;
-  let updatesHtml='';
-  if(task.updates&&task.updates.length>0){
-    updatesHtml=`<div class="updates-list">`;
-    task.updates.slice().reverse().forEach(u=>{
-      updatesHtml+=`<div class="update-item"><span class="update-date">${fmtDate(u.date)}</span><span>${esc(u.note)}</span></div>`;
-    });
-    updatesHtml+=`</div>`;
-  }
-  const archLabel=task.archived?'Désarchiver':'Archiver';
-  const archIcon=task.archived?'ti-archive-off':'ti-archive';
-  return `<div class="task-card ${doneCls}" id="tc-${task.id}">
-    <div class="task-top">
-      <div class="task-check ${task.done?'checked':''}" onclick="toggleDone('${task.id}')" title="Marquer comme ${task.done?'non terminé':'terminé'}"></div>
-      <span class="task-name ${task.done?'done':''}">${esc(task.title)}</span>
-      <div class="task-actions">
-        <button class="icon-btn" onclick="openEditTask('${task.id}')" title="Modifier"><i class="ti ti-edit" aria-hidden="true"></i></button>
-        <button class="icon-btn" onclick="archiveTask('${task.id}')" title="${archLabel}"><i class="ti ${archIcon}" aria-hidden="true"></i></button>
-        <button class="icon-btn" onclick="deleteTask('${task.id}')" title="Supprimer" style="color:var(--color-text-danger,#A32D2D)"><i class="ti ti-trash" aria-hidden="true"></i></button>
-      </div>
-    </div>
-    <div class="badges">
-      <span class="badge ${urgClass(task.urgence)}">${urgLabel(task.urgence)}</span>
-      ${task.echeance?`<span class="badge-date"><i class="ti ti-calendar" style="font-size:11px" aria-hidden="true"></i> ${fmtDate(task.echeance)}</span>`:''}
-      ${task.done&&task.closeDate?`<span class="closed-badge"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i> Clôturée le ${fmtDate(task.closeDate)}</span>`:''}
-    </div>
-    ${task.desc?`<div class="task-desc">${esc(task.desc)}</div>`:''}
-    ${updatesHtml}
-  </div>`;
-}
-
-function renderArchives(){
-  const el=document.getElementById('archivesList');
-  const archived=data.tasks.filter(t=>t.archived);
-  if(archived.length===0){
-    el.innerHTML='<div class="empty-arch"><i class="ti ti-archive" style="font-size:32px;display:block;margin-bottom:.5rem" aria-hidden="true"></i>Aucune tâche archivée</div>';
-    return;
-  }
-  const byProj={};
-  archived.forEach(t=>{
-    if(!byProj[t.projId]) byProj[t.projId]=[];
-    byProj[t.projId].push(t);
-  });
-  let html='';
-  Object.keys(byProj).forEach(pid=>{
-    const proj=data.projects.find(p=>p.id===pid)||{name:'Projet inconnu'};
-    html+=`<div class="project-section">
-      <div class="project-header">
-        <i class="ti ti-archive" aria-hidden="true" style="color:var(--color-text-secondary);font-size:18px"></i>
-        <h2>${esc(proj.name)}</h2>
-        <span class="proj-count">${byProj[pid].length}</span>
-      </div>
-      <div class="tasks-list">`;
-    byProj[pid].forEach(task=>{
-      html+=renderTaskCard(task);
-    });
-    html+=`</div></div>`;
-  });
-  el.innerHTML=html;
-}
-
-function toggleProj(pid){
-  const body=document.getElementById('proj-body-'+pid);
-  const icon=document.querySelector('.proj-icon-'+pid);
-  const hidden=body.style.display==='none';
-  body.style.display=hidden?'':'none';
-  if(icon) icon.style.transform=hidden?'':'rotate(-90deg)';
-}
-
-function switchTab(tab){
-  currentTab=tab;
-  document.getElementById('viewActives').style.display=tab==='actives'?'':'none';
-  document.getElementById('viewArchives').style.display=tab==='archives'?'':'none';
-  document.getElementById('tabActives').className='tab'+(tab==='actives'?' active':'');
-  document.getElementById('tabArchives').className='tab'+(tab==='archives'?' active':'');
-  render();
-}
-
-function openNewTask(projId){
-  editingTask=null;
-  editingProjId=projId;
-  document.getElementById('modalTitle').textContent='Nouvelle tâche';
-  document.getElementById('fTitle').value='';
-  document.getElementById('fDesc').value='';
-  document.getElementById('fUrg').value='moyenne';
-  document.getElementById('fEch').value='';
-  document.getElementById('fUpdDate').value=new Date().toISOString().slice(0,10);
-  document.getElementById('fUpdNote').value='';
-  document.getElementById('fCloseDate').value='';
-  document.getElementById('taskModal').style.display='flex';
-}
-
-function openEditTask(tid){
-  const task=data.tasks.find(t=>t.id===tid);
-  if(!task) return;
-  editingTask=tid;
-  editingProjId=task.projId;
-  document.getElementById('modalTitle').textContent='Modifier la tâche';
-  document.getElementById('fTitle').value=task.title;
-  document.getElementById('fDesc').value=task.desc||'';
-  document.getElementById('fUrg').value=task.urgence||'moyenne';
-  document.getElementById('fEch').value=task.echeance||'';
-  document.getElementById('fUpdDate').value=new Date().toISOString().slice(0,10);
-  document.getElementById('fUpdNote').value='';
-  document.getElementById('fCloseDate').value=task.closeDate||'';
-  document.getElementById('taskModal').style.display='flex';
-}
-
-function closeModal(){
-  document.getElementById('taskModal').style.display='none';
-}
-
-function closeModalBg(e){
-  if(e.target.id==='taskModal') closeModal();
-}
-
-function saveTask(){
-  const title=document.getElementById('fTitle').value.trim();
-  if(!title) return;
-  const updDate=document.getElementById('fUpdDate').value;
-  const updNote=document.getElementById('fUpdNote').value.trim();
-  if(editingTask){
-    const task=data.tasks.find(t=>t.id===editingTask);
-    task.title=title;
-    task.desc=document.getElementById('fDesc').value.trim();
-    task.urgence=document.getElementById('fUrg').value;
-    task.echeance=document.getElementById('fEch').value;
-    task.closeDate=document.getElementById('fCloseDate').value;
-    if(updNote){
-      if(!task.updates) task.updates=[];
-      task.updates.push({date:updDate||new Date().toISOString().slice(0,10),note:updNote});
-    }
-  } else {
-    const newTask={
-      id:uid(),projId:editingProjId,
-      title,desc:document.getElementById('fDesc').value.trim(),
-      urgence:document.getElementById('fUrg').value,
-      echeance:document.getElementById('fEch').value,
-      closeDate:document.getElementById('fCloseDate').value,
-      updates:updNote?[{date:updDate||new Date().toISOString().slice(0,10),note:updNote}]:[],
-      archived:false,done:false
-    };
-    data.tasks.push(newTask);
-  }
-  closeModal();
-  save();
-}
-
-function toggleDone(tid){
-  const task=data.tasks.find(t=>t.id===tid);
-  if(!task) return;
-  task.done=!task.done;
-  if(task.done&&!task.closeDate) task.closeDate=new Date().toISOString().slice(0,10);
-  save();
-}
-
-function archiveTask(tid){
-  const task=data.tasks.find(t=>t.id===tid);
-  if(!task) return;
-  task.archived=!task.archived;
-  save();
-}
-
-function deleteTask(tid){
-  data.tasks=data.tasks.filter(t=>t.id!==tid);
-  save();
-}
-
-function addProject(){
-  const name=document.getElementById('newProjInput').value.trim();
-  if(!name) return;
-  data.projects.push({id:puid(),name});
-  document.getElementById('newProjInput').value='';
-  document.getElementById('newProjRow').style.display='none';
-  save();
-}
-
-function esc(s){
-  if(!s) return '';
+function esc(s) {
+  if (!s) return '';
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-document.getElementById('newProjBtn').onclick=()=>{
-  const row=document.getElementById('newProjRow');
-  row.style.display='flex';
-  document.getElementById('newProjInput').focus();
-};
+function isOverdue(d) {
+  if (!d) return false;
+  return d < new Date().toISOString().slice(0,10);
+}
 
-document.getElementById('newProjInput').addEventListener('keydown',e=>{
-  if(e.key==='Enter') addProject();
-  if(e.key==='Escape') document.getElementById('newProjRow').style.display='none';
+const urgOrder = { haute: 0, moyenne: 1, basse: 2 };
+const urgLabel = { haute: 'Urgent', moyenne: 'Moyen', basse: 'Faible' };
+const cardCls  = { haute: 'haute', moyenne: 'moyenne', basse: 'basse' };
+const pillCls  = { haute: 'pill-haute', moyenne: 'pill-moyenne', basse: 'pill-basse' };
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabActives').className = 'tab' + (tab === 'actives' ? ' active' : '');
+  document.getElementById('tabArchives').className = 'tab' + (tab === 'archives' ? ' active' : '');
+  render();
+}
+
+function render() {
+  const el = document.getElementById('mainView');
+  if (currentTab === 'actives') renderActives(el);
+  else renderArchives(el);
+}
+
+function renderActives(el) {
+  let html = '';
+  D.projects.forEach(proj => {
+    const allTasks = D.tasks.filter(t => t.projId === proj.id && !t.archived);
+    const active = allTasks.filter(t => !t.done).sort((a,b) => urgOrder[a.urgence] - urgOrder[b.urgence]);
+    const done   = allTasks.filter(t => t.done);
+    const all = [...active, ...done];
+
+    html += `<div class="proj-block">
+      <div class="proj-label">
+        <i class="ti ti-folder" aria-hidden="true" style="font-size:16px;color:var(--text3)"></i>
+        <span class="proj-label-name">${esc(proj.name)}</span>
+        <button class="proj-rename-btn" onclick="renameProject('${proj.id}')" title="Renommer"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+        <button class="proj-del-btn" onclick="deleteProject('${proj.id}')" title="Supprimer le projet"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        <hr>
+        <button class="proj-add-btn" onclick="openNewTask('${proj.id}')">
+          <i class="ti ti-plus" style="font-size:12px" aria-hidden="true"></i> Tâche
+        </button>
+      </div>
+      <div class="cards-row">`;
+
+    if (all.length === 0) {
+      html += `<div class="empty-proj">Aucune tâche — cliquez sur "+ Tâche" pour commencer.</div>`;
+    }
+    all.forEach(t => { html += buildCard(t); });
+    html += `</div></div>`;
+  });
+
+  if (D.projects.length === 0) {
+    html = `<div class="empty-view"><i class="ti ti-folder-open" aria-hidden="true"></i>Créez un projet pour commencer.</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderArchives(el) {
+  const archived = D.tasks.filter(t => t.archived);
+  if (archived.length === 0) {
+    el.innerHTML = `<div class="empty-view"><i class="ti ti-archive" aria-hidden="true"></i>Aucune tâche archivée.</div>`;
+    return;
+  }
+  const byProj = {};
+  archived.forEach(t => {
+    if (!byProj[t.projId]) byProj[t.projId] = [];
+    byProj[t.projId].push(t);
+  });
+  let html = '';
+  Object.keys(byProj).forEach(pid => {
+    const proj = D.projects.find(p => p.id === pid) || { name: 'Projet supprimé' };
+    html += `<div class="proj-block">
+      <div class="proj-label">
+        <i class="ti ti-archive" aria-hidden="true" style="font-size:16px;color:var(--text3)"></i>
+        <span class="proj-label-name">${esc(proj.name)}</span><hr>
+      </div>
+      <div class="cards-row">`;
+    byProj[pid].forEach(t => { html += buildCard(t); });
+    html += `</div></div>`;
+  });
+  el.innerHTML = html;
+}
+
+function buildCard(t) {
+  const isArch = t.archived;
+  const isDone = t.done;
+  let cardClass = 'card ';
+  if (isArch) cardClass += 'arch-card';
+  else if (isDone) cardClass += 'done-card';
+  else cardClass += (cardCls[t.urgence] || 'basse');
+
+  const pill = (isArch || isDone) ? 'pill-done' : (pillCls[t.urgence] || 'pill-basse');
+  const pillTxt = isArch ? 'Archivée' : isDone ? 'Terminée' : (urgLabel[t.urgence] || 'Faible');
+
+  const lastUpd = t.updates && t.updates.length > 0 ? t.updates[t.updates.length - 1] : null;
+  const overdue = !isDone && !isArch && isOverdue(t.echeance);
+
+  const archIcon = t.archived ? 'ti-archive-off' : 'ti-archive';
+  const archTip  = t.archived ? 'Désarchiver' : 'Archiver';
+  const doneIcon = t.done ? 'ti-rotate-clockwise' : 'ti-check';
+  const doneTip  = t.done ? 'Rouvrir' : 'Marquer terminée';
+
+  return `<div class="${cardClass}">
+    <div class="card-top">
+      <span class="card-title${isDone?' done':''}">${esc(t.title)}</span>
+      <span class="urg-pill ${pill}">${pillTxt}</span>
+    </div>
+    ${t.echeance ? `<div class="card-ech${overdue?' overdue':''}"><i class="ti ti-calendar" style="font-size:11px" aria-hidden="true"></i>${fmtDate(t.echeance)}${overdue?' · En retard':''}</div>` : ''}
+    ${t.desc ? `<div class="card-desc">${esc(t.desc)}</div>` : ''}
+    ${lastUpd ? `<div class="last-update">
+      <div class="last-update-date"><i class="ti ti-clock" style="font-size:10px" aria-hidden="true"></i> ${fmtDate(lastUpd.date)}</div>
+      ${esc(lastUpd.note)}
+    </div>` : ''}
+    <div class="card-footer">
+      <button class="icon-btn" onclick="openEditTask('${t.id}')" title="Modifier / mise à jour"><i class="ti ti-edit" aria-hidden="true"></i></button>
+      <button class="icon-btn" onclick="toggleDone('${t.id}')" title="${doneTip}"><i class="ti ${doneIcon}" aria-hidden="true"></i></button>
+      <button class="icon-btn" onclick="toggleArchive('${t.id}')" title="${archTip}"><i class="ti ${archIcon}" aria-hidden="true"></i></button>
+      <button class="icon-btn danger" onclick="deleteTask('${t.id}')" title="Supprimer"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div>
+  </div>`;
+}
+
+/* Actions */
+function toggleDone(tid) {
+  const t = D.tasks.find(x => x.id === tid);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done && !t.closeDate) t.closeDate = new Date().toISOString().slice(0,10);
+  saveData();
+  showToast(t.done ? 'Tâche terminée ✓' : 'Tâche rouverte');
+}
+
+function toggleArchive(tid) {
+  const t = D.tasks.find(x => x.id === tid);
+  if (!t) return;
+  t.archived = !t.archived;
+  saveData();
+  showToast(t.archived ? 'Tâche archivée' : 'Tâche restaurée');
+}
+
+function deleteTask(tid) {
+  if (!confirm('Supprimer cette tâche définitivement ?')) return;
+  D.tasks = D.tasks.filter(x => x.id !== tid);
+  saveData();
+  showToast('Tâche supprimée');
+}
+
+/* Modal */
+function openNewTask(projId) {
+  editingTaskId = null;
+  editingProjId = projId;
+  document.getElementById('modalTitle').textContent = 'Nouvelle tâche';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fUrgence').value = 'moyenne';
+  document.getElementById('fEcheance').value = '';
+  document.getElementById('fUpdDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fUpdNote').value = '';
+  document.getElementById('fCloseDate').value = '';
+  document.getElementById('updHistorySection').innerHTML = '';
+  document.getElementById('modalOverlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('fTitle').focus(), 50);
+}
+
+function openEditTask(tid) {
+  const t = D.tasks.find(x => x.id === tid);
+  if (!t) return;
+  editingTaskId = tid;
+  editingProjId = t.projId;
+  document.getElementById('modalTitle').textContent = 'Modifier la tâche';
+  document.getElementById('fTitle').value = t.title || '';
+  document.getElementById('fDesc').value = t.desc || '';
+  document.getElementById('fUrgence').value = t.urgence || 'moyenne';
+  document.getElementById('fEcheance').value = t.echeance || '';
+  document.getElementById('fUpdDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fUpdNote').value = '';
+  document.getElementById('fCloseDate').value = t.closeDate || '';
+  let hist = '';
+  if (t.updates && t.updates.length > 0) {
+    hist = `<div class="form-row"><label>Historique des mises à jour</label><div class="upd-history">` +
+      t.updates.slice().reverse().map(u =>
+        `<div class="upd-item"><span class="upd-date">${fmtDate(u.date)}</span><span class="upd-note">${esc(u.note)}</span></div>`
+      ).join('') +
+      `</div></div>`;
+  }
+  document.getElementById('updHistorySection').innerHTML = hist;
+  document.getElementById('modalOverlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('fTitle').focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').style.display = 'none';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function saveTask() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { document.getElementById('fTitle').focus(); return; }
+  const updNote = document.getElementById('fUpdNote').value.trim();
+  const updDate = document.getElementById('fUpdDate').value || new Date().toISOString().slice(0,10);
+
+  if (editingTaskId) {
+    const t = D.tasks.find(x => x.id === editingTaskId);
+    t.title    = title;
+    t.desc     = document.getElementById('fDesc').value.trim();
+    t.urgence  = document.getElementById('fUrgence').value;
+    t.echeance = document.getElementById('fEcheance').value;
+    t.closeDate = document.getElementById('fCloseDate').value;
+    if (updNote) {
+      if (!t.updates) t.updates = [];
+      t.updates.push({ date: updDate, note: updNote });
+    }
+    showToast('Tâche mise à jour');
+  } else {
+    const newTask = {
+      id: uid(), projId: editingProjId,
+      title, desc: document.getElementById('fDesc').value.trim(),
+      urgence: document.getElementById('fUrgence').value,
+      echeance: document.getElementById('fEcheance').value,
+      closeDate: document.getElementById('fCloseDate').value,
+      updates: updNote ? [{ date: updDate, note: updNote }] : [],
+      archived: false, done: false
+    };
+    D.tasks.push(newTask);
+    showToast('Tâche créée');
+  }
+  closeModal();
+  saveData();
+}
+
+/* Projects */
+function showNewProjRow() {
+  document.getElementById('newProjRow').style.display = 'flex';
+  document.getElementById('newProjInput').focus();
+}
+function hideNewProjRow() {
+  document.getElementById('newProjRow').style.display = 'none';
+  document.getElementById('newProjInput').value = '';
+}
+function addProject() {
+  const name = document.getElementById('newProjInput').value.trim();
+  if (!name) return;
+  D.projects.push({ id: puid(), name });
+  hideNewProjRow();
+  saveData();
+  showToast('Projet créé');
+}
+function renameProject(pid) {
+  const proj = D.projects.find(p => p.id === pid);
+  if (!proj) return;
+  const name = prompt('Nouveau nom du projet :', proj.name);
+  if (name && name.trim()) { proj.name = name.trim(); saveData(); }
+}
+function deleteProject(pid) {
+  const count = D.tasks.filter(t => t.projId === pid).length;
+  const msg = count > 0
+    ? `Supprimer ce projet et ses ${count} tâche(s) ?`
+    : 'Supprimer ce projet ?';
+  if (!confirm(msg)) return;
+  D.projects = D.projects.filter(p => p.id !== pid);
+  D.tasks = D.tasks.filter(t => t.projId !== pid);
+  saveData();
+  showToast('Projet supprimé');
+}
+
+/* Toast */
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+document.getElementById('newProjInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addProject();
+  if (e.key === 'Escape') hideNewProjRow();
 });
 
-load();
+loadData();
 render();
 </script>
+</body>
+</html>
