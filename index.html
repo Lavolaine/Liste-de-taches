@@ -1,0 +1,404 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.app{padding:1rem 0}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.header h1{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.tabs{display:flex;gap:8px;margin-bottom:1.25rem}
+.tab{padding:6px 16px;border-radius:var(--border-radius-md);font-size:13px;border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;border-color:var(--color-border-primary)}
+.project-section{margin-bottom:1.5rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.project-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--color-background-secondary);cursor:pointer;user-select:none}
+.project-header h2{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
+.proj-count{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-tertiary);padding:2px 8px;border-radius:99px}
+.tasks-list{padding:8px}
+.task-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
+.task-card:hover{border-color:var(--color-border-secondary)}
+.task-card.done{opacity:.55}
+.task-top{display:flex;align-items:flex-start;gap:8px}
+.task-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-check.checked{background:#534AB7;border-color:#534AB7}
+.task-check.checked::after{content:'';width:8px;height:5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px);display:block}
+.task-name{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1;line-height:1.4}
+.task-name.done{text-decoration:line-through;color:var(--color-text-tertiary)}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.badge{font-size:11px;padding:2px 7px;border-radius:99px;font-weight:500}
+.urg-haute{background:#FAECE7;color:#993C1D}
+.urg-moyenne{background:#FAEEDA;color:#854F0B}
+.urg-basse{background:#EAF3DE;color:#3B6D11}
+.badge-date{background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:11px;padding:2px 7px;border-radius:99px}
+.task-desc{font-size:12px;color:var(--color-text-secondary);margin-top:5px;line-height:1.5;padding-left:24px}
+.task-meta{display:flex;gap:10px;margin-top:6px;padding-left:24px}
+.meta-item{font-size:11px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:3px}
+.add-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-text-secondary);padding:6px 8px;border-radius:var(--border-radius-md);border:none;background:transparent;cursor:pointer;width:100%;margin-top:2px}
+.add-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.form-row input,.form-row select,.form-row textarea{width:100%;font-size:13px}
+.form-row textarea{resize:vertical;min-height:60px}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+.btn-primary{background:#534AB7;color:#fff;border:none;padding:7px 18px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;font-weight:500}
+.btn-primary:hover{background:#3C3489}
+.btn-ghost{background:transparent;border:0.5px solid var(--color-border-secondary);padding:7px 14px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-secondary)}
+.btn-ghost:hover{background:var(--color-background-secondary)}
+.btn-danger{background:transparent;border:0.5px solid var(--color-border-tertiary);padding:5px 10px;border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;color:var(--color-text-danger,#A32D2D)}
+.new-proj-row{display:flex;gap:8px;align-items:center;padding:6px 8px 10px}
+.new-proj-row input{flex:1;font-size:13px}
+.empty-arch{text-align:center;padding:2rem;color:var(--color-text-tertiary);font-size:13px}
+.updates-list{margin-top:5px;padding-left:24px}
+.update-item{font-size:11px;color:var(--color-text-secondary);display:flex;gap:6px;margin-bottom:2px}
+.update-date{color:var(--color-text-tertiary);flex-shrink:0}
+.task-actions{display:flex;gap:5px;align-items:center;margin-left:auto;flex-shrink:0}
+.icon-btn{background:transparent;border:none;cursor:pointer;padding:2px 4px;color:var(--color-text-tertiary);font-size:16px;line-height:1;border-radius:4px}
+.icon-btn:hover{color:var(--color-text-secondary);background:var(--color-background-secondary)}
+.closed-badge{background:#EAF3DE;color:#3B6D11;font-size:11px;padding:2px 7px;border-radius:99px}
+</style>
+
+<div class="app">
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Gestionnaire de tâches par projet</h2>
+
+<div class="header">
+  <h1 style="display:flex;align-items:center;gap:8px"><i class="ti ti-checklist" aria-hidden="true" style="color:#534AB7;font-size:20px"></i> Tâches</h1>
+  <button class="btn-primary" id="newProjBtn" style="display:flex;align-items:center;gap:5px"><i class="ti ti-plus" style="font-size:14px" aria-hidden="true"></i> Nouveau projet</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tabActives" onclick="switchTab('actives')">En cours</button>
+  <button class="tab" id="tabArchives" onclick="switchTab('archives')">Archivées</button>
+</div>
+
+<div id="viewActives">
+  <div id="projectsList"></div>
+  <div id="newProjRow" class="new-proj-row" style="display:none">
+    <i class="ti ti-folder" aria-hidden="true" style="color:var(--color-text-tertiary);font-size:18px"></i>
+    <input type="text" id="newProjInput" placeholder="Nom du projet…" />
+    <button class="btn-primary" onclick="addProject()">Créer</button>
+    <button class="btn-ghost" onclick="document.getElementById('newProjRow').style.display='none'">Annuler</button>
+  </div>
+</div>
+
+<div id="viewArchives" style="display:none">
+  <div id="archivesList"></div>
+</div>
+</div>
+
+<div id="taskModal" class="modal-bg" style="display:none" onclick="closeModalBg(event)">
+<div class="modal">
+  <h3 id="modalTitle">Nouvelle tâche</h3>
+  <div class="form-row">
+    <label>Intitulé</label>
+    <input type="text" id="fTitle" placeholder="Nom de la tâche…" />
+  </div>
+  <div class="form-row">
+    <label>Description / sous-traitance</label>
+    <textarea id="fDesc" placeholder="Détails, intervenants, consignes…"></textarea>
+  </div>
+  <div class="form-2col">
+    <div class="form-row">
+      <label>Urgence</label>
+      <select id="fUrg">
+        <option value="haute">🔴 Haute</option>
+        <option value="moyenne" selected>🟡 Moyenne</option>
+        <option value="basse">🟢 Basse</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Échéance</label>
+      <input type="date" id="fEch" />
+    </div>
+  </div>
+  <div class="form-row">
+    <label>Mise à jour (date)</label>
+    <input type="date" id="fUpdDate" />
+  </div>
+  <div class="form-row">
+    <label>Note de mise à jour</label>
+    <input type="text" id="fUpdNote" placeholder="Ex : réunion programmée le 25/05…" />
+  </div>
+  <div class="form-row" id="fCloseDateRow">
+    <label>Date de clôture</label>
+    <input type="date" id="fCloseDate" />
+  </div>
+  <div class="modal-actions">
+    <button class="btn-ghost" onclick="closeModal()">Annuler</button>
+    <button class="btn-primary" onclick="saveTask()">Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<script>
+const KEY = 'taskapp_data';
+let data = {projects:[], tasks:[]};
+let editingTask = null;
+let editingProjId = null;
+let currentTab = 'actives';
+
+function load(){
+  try{ const s=localStorage.getItem(KEY); if(s) data=JSON.parse(s); }catch(e){}
+  if(!data.projects) data.projects=[];
+  if(!data.tasks) data.tasks=[];
+  if(data.projects.length===0){
+    data.projects=[
+      {id:'p1',name:'La Trinité – Maisons de quartier'},
+      {id:'p2',name:'URSSAF Portes'}
+    ];
+    const today=new Date().toISOString().slice(0,10);
+    const eom=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).toISOString().slice(0,10);
+    data.tasks=[
+      {id:'t1',projId:'p1',title:'Facturation APAVE',desc:'Sous-traitance – facturation et mise à jour',urgence:'haute',echeance:eom,updates:[{date:'2025-05-13',note:'Donner détail et consigne à APAVE pour facturation de ce mois-ci et vérifier avec Sophie'}],closeDate:'',archived:false,done:false},
+      {id:'t2',projId:'p2',title:'Valider DCE',desc:'',urgence:'moyenne',echeance:'2025-05-25',updates:[{date:'2025-05-14',note:'Réunion programmée le 25/05 – vérifier si en Teams'}],closeDate:'',archived:false,done:false}
+    ];
+    save();
+  }
+}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
+  render();
+}
+
+function uid(){ return 't'+Date.now()+Math.random().toString(36).slice(2,5); }
+function puid(){ return 'p'+Date.now()+Math.random().toString(36).slice(2,5); }
+
+function urgClass(u){ return u==='haute'?'urg-haute':u==='basse'?'urg-basse':'urg-moyenne'; }
+function urgLabel(u){ return u==='haute'?'Haute':u==='basse'?'Basse':'Moyenne'; }
+function fmtDate(d){
+  if(!d) return '';
+  const [y,m,day]=d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function render(){
+  if(currentTab==='actives') renderActives();
+  else renderArchives();
+}
+
+function renderActives(){
+  const el=document.getElementById('projectsList');
+  let html='';
+  data.projects.forEach(proj=>{
+    const tasks=data.tasks.filter(t=>t.projId===proj.id&&!t.archived);
+    const activeTasks=tasks.filter(t=>!t.done);
+    html+=`<div class="project-section">
+      <div class="project-header" onclick="toggleProj('${proj.id}')">
+        <i class="ti ti-folder" aria-hidden="true" style="color:#534AB7;font-size:18px"></i>
+        <h2>${esc(proj.name)}</h2>
+        <span class="proj-count">${activeTasks.length} tâche${activeTasks.length!==1?'s':''}</span>
+        <i class="ti ti-chevron-down proj-icon-${proj.id}" aria-hidden="true" style="font-size:16px;color:var(--color-text-tertiary);transition:transform .2s"></i>
+      </div>
+      <div id="proj-body-${proj.id}">
+        <div class="tasks-list">`;
+    tasks.forEach(task=>{
+      html+=renderTaskCard(task);
+    });
+    html+=`<button class="add-btn" onclick="openNewTask('${proj.id}')"><i class="ti ti-plus" aria-hidden="true"></i> Ajouter une tâche</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function renderTaskCard(task){
+  const doneCls=task.done?'done':'';
+  const lastUpd=task.updates&&task.updates.length>0?task.updates[task.updates.length-1]:null;
+  let updatesHtml='';
+  if(task.updates&&task.updates.length>0){
+    updatesHtml=`<div class="updates-list">`;
+    task.updates.slice().reverse().forEach(u=>{
+      updatesHtml+=`<div class="update-item"><span class="update-date">${fmtDate(u.date)}</span><span>${esc(u.note)}</span></div>`;
+    });
+    updatesHtml+=`</div>`;
+  }
+  const archLabel=task.archived?'Désarchiver':'Archiver';
+  const archIcon=task.archived?'ti-archive-off':'ti-archive';
+  return `<div class="task-card ${doneCls}" id="tc-${task.id}">
+    <div class="task-top">
+      <div class="task-check ${task.done?'checked':''}" onclick="toggleDone('${task.id}')" title="Marquer comme ${task.done?'non terminé':'terminé'}"></div>
+      <span class="task-name ${task.done?'done':''}">${esc(task.title)}</span>
+      <div class="task-actions">
+        <button class="icon-btn" onclick="openEditTask('${task.id}')" title="Modifier"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="icon-btn" onclick="archiveTask('${task.id}')" title="${archLabel}"><i class="ti ${archIcon}" aria-hidden="true"></i></button>
+        <button class="icon-btn" onclick="deleteTask('${task.id}')" title="Supprimer" style="color:var(--color-text-danger,#A32D2D)"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge ${urgClass(task.urgence)}">${urgLabel(task.urgence)}</span>
+      ${task.echeance?`<span class="badge-date"><i class="ti ti-calendar" style="font-size:11px" aria-hidden="true"></i> ${fmtDate(task.echeance)}</span>`:''}
+      ${task.done&&task.closeDate?`<span class="closed-badge"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i> Clôturée le ${fmtDate(task.closeDate)}</span>`:''}
+    </div>
+    ${task.desc?`<div class="task-desc">${esc(task.desc)}</div>`:''}
+    ${updatesHtml}
+  </div>`;
+}
+
+function renderArchives(){
+  const el=document.getElementById('archivesList');
+  const archived=data.tasks.filter(t=>t.archived);
+  if(archived.length===0){
+    el.innerHTML='<div class="empty-arch"><i class="ti ti-archive" style="font-size:32px;display:block;margin-bottom:.5rem" aria-hidden="true"></i>Aucune tâche archivée</div>';
+    return;
+  }
+  const byProj={};
+  archived.forEach(t=>{
+    if(!byProj[t.projId]) byProj[t.projId]=[];
+    byProj[t.projId].push(t);
+  });
+  let html='';
+  Object.keys(byProj).forEach(pid=>{
+    const proj=data.projects.find(p=>p.id===pid)||{name:'Projet inconnu'};
+    html+=`<div class="project-section">
+      <div class="project-header">
+        <i class="ti ti-archive" aria-hidden="true" style="color:var(--color-text-secondary);font-size:18px"></i>
+        <h2>${esc(proj.name)}</h2>
+        <span class="proj-count">${byProj[pid].length}</span>
+      </div>
+      <div class="tasks-list">`;
+    byProj[pid].forEach(task=>{
+      html+=renderTaskCard(task);
+    });
+    html+=`</div></div>`;
+  });
+  el.innerHTML=html;
+}
+
+function toggleProj(pid){
+  const body=document.getElementById('proj-body-'+pid);
+  const icon=document.querySelector('.proj-icon-'+pid);
+  const hidden=body.style.display==='none';
+  body.style.display=hidden?'':'none';
+  if(icon) icon.style.transform=hidden?'':'rotate(-90deg)';
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  document.getElementById('viewActives').style.display=tab==='actives'?'':'none';
+  document.getElementById('viewArchives').style.display=tab==='archives'?'':'none';
+  document.getElementById('tabActives').className='tab'+(tab==='actives'?' active':'');
+  document.getElementById('tabArchives').className='tab'+(tab==='archives'?' active':'');
+  render();
+}
+
+function openNewTask(projId){
+  editingTask=null;
+  editingProjId=projId;
+  document.getElementById('modalTitle').textContent='Nouvelle tâche';
+  document.getElementById('fTitle').value='';
+  document.getElementById('fDesc').value='';
+  document.getElementById('fUrg').value='moyenne';
+  document.getElementById('fEch').value='';
+  document.getElementById('fUpdDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('fUpdNote').value='';
+  document.getElementById('fCloseDate').value='';
+  document.getElementById('taskModal').style.display='flex';
+}
+
+function openEditTask(tid){
+  const task=data.tasks.find(t=>t.id===tid);
+  if(!task) return;
+  editingTask=tid;
+  editingProjId=task.projId;
+  document.getElementById('modalTitle').textContent='Modifier la tâche';
+  document.getElementById('fTitle').value=task.title;
+  document.getElementById('fDesc').value=task.desc||'';
+  document.getElementById('fUrg').value=task.urgence||'moyenne';
+  document.getElementById('fEch').value=task.echeance||'';
+  document.getElementById('fUpdDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('fUpdNote').value='';
+  document.getElementById('fCloseDate').value=task.closeDate||'';
+  document.getElementById('taskModal').style.display='flex';
+}
+
+function closeModal(){
+  document.getElementById('taskModal').style.display='none';
+}
+
+function closeModalBg(e){
+  if(e.target.id==='taskModal') closeModal();
+}
+
+function saveTask(){
+  const title=document.getElementById('fTitle').value.trim();
+  if(!title) return;
+  const updDate=document.getElementById('fUpdDate').value;
+  const updNote=document.getElementById('fUpdNote').value.trim();
+  if(editingTask){
+    const task=data.tasks.find(t=>t.id===editingTask);
+    task.title=title;
+    task.desc=document.getElementById('fDesc').value.trim();
+    task.urgence=document.getElementById('fUrg').value;
+    task.echeance=document.getElementById('fEch').value;
+    task.closeDate=document.getElementById('fCloseDate').value;
+    if(updNote){
+      if(!task.updates) task.updates=[];
+      task.updates.push({date:updDate||new Date().toISOString().slice(0,10),note:updNote});
+    }
+  } else {
+    const newTask={
+      id:uid(),projId:editingProjId,
+      title,desc:document.getElementById('fDesc').value.trim(),
+      urgence:document.getElementById('fUrg').value,
+      echeance:document.getElementById('fEch').value,
+      closeDate:document.getElementById('fCloseDate').value,
+      updates:updNote?[{date:updDate||new Date().toISOString().slice(0,10),note:updNote}]:[],
+      archived:false,done:false
+    };
+    data.tasks.push(newTask);
+  }
+  closeModal();
+  save();
+}
+
+function toggleDone(tid){
+  const task=data.tasks.find(t=>t.id===tid);
+  if(!task) return;
+  task.done=!task.done;
+  if(task.done&&!task.closeDate) task.closeDate=new Date().toISOString().slice(0,10);
+  save();
+}
+
+function archiveTask(tid){
+  const task=data.tasks.find(t=>t.id===tid);
+  if(!task) return;
+  task.archived=!task.archived;
+  save();
+}
+
+function deleteTask(tid){
+  data.tasks=data.tasks.filter(t=>t.id!==tid);
+  save();
+}
+
+function addProject(){
+  const name=document.getElementById('newProjInput').value.trim();
+  if(!name) return;
+  data.projects.push({id:puid(),name});
+  document.getElementById('newProjInput').value='';
+  document.getElementById('newProjRow').style.display='none';
+  save();
+}
+
+function esc(s){
+  if(!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('newProjBtn').onclick=()=>{
+  const row=document.getElementById('newProjRow');
+  row.style.display='flex';
+  document.getElementById('newProjInput').focus();
+};
+
+document.getElementById('newProjInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') addProject();
+  if(e.key==='Escape') document.getElementById('newProjRow').style.display='none';
+});
+
+load();
+render();
+</script>
